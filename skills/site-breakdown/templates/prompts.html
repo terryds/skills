@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build it with Claude: {{SUBJECT}} step by step</title>
+<link rel="stylesheet" href="shared.css">
+<script src="glossary.js"></script>
+<style>
+.layout{display:grid;grid-template-columns:270px 1fr;gap:28px;max-width:1240px;margin:0 auto;padding:22px 20px 80px}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding-top:10px}.side{display:none}}
+.side{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
+.side .prog{font-size:.8rem;color:var(--dim);margin:0 0 10px 4px}
+.bar{height:4px;background:#1a1d2b;border-radius:4px;overflow:hidden;margin:0 4px 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),#ff7a3c);transition:width .3s}
+.steps{list-style:none;margin:0;padding:0}
+.steps a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:.92rem;border:1px solid transparent}
+.steps a:hover{background:#121522}
+.steps a.on{background:#171b2b;border-color:#2e3550;color:#fff}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;background:#1a1d2b;border:1px solid #2e3550;color:var(--dim)}
+.steps a.on .n{background:var(--amber);color:#1a1000;border-color:var(--amber);font-weight:700}
+.steps .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#333a52;flex:none}
+.dot.done{background:var(--green)}.dot.running{background:var(--amber);animation:pulse 1.2s infinite}.dot.failed{background:#ff5a4a}
+@keyframes pulse{50%{opacity:.3}}
+.chips{display:none;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:52px;background:#07080d;z-index:9;scrollbar-width:none}
+.chips a{flex:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-size:.82rem;white-space:nowrap}
+.chips a.on{background:var(--amber);color:#1a1000;border-color:var(--amber);font-weight:700}
+@media(max-width:900px){.chips{display:flex}}
+main{min-width:0}
+.kicker{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--amber)}
+.stephead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin-bottom:6px}
+.stephead h1{margin:2px 0 0;font-size:1.9rem;color:#fff;line-height:1.2}
+.stephead .sub{color:var(--dim)}
+.headnav{margin-left:auto;display:flex;gap:8px}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;padding:4px 11px;border-radius:999px;background:#101826;border:1px solid #24405a;color:#9fd8f0;text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.meta span{font-size:.8rem;color:var(--dim);background:var(--panel);border:1px solid var(--line);padding:3px 9px;border-radius:6px}
+.meta span b{color:var(--ink)}
+.msg{display:grid;grid-template-columns:38px 1fr;gap:12px;margin:18px 0}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.av.you{background:#2a2140;color:#d4c4ff}.av.cl{background:#3a2412;color:var(--amber)}
+.who{font-size:.8rem;color:var(--dim);margin-bottom:4px}
+.bubble{background:var(--panel);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:12px 16px;min-width:0;overflow:hidden}
+.bubble.you{background:#141022;border-color:#33295a;position:relative}
+.bubble.you pre.p{white-space:pre-wrap;margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#e6e0f5;background:none;border:0;padding:0}
+.bubble.you .copy{position:absolute;top:8px;right:8px;font-size:.75rem;padding:3px 10px}
+.md{font-size:.95rem}.md h1,.md h2,.md h3,.md h4{color:#fff;margin:16px 0 6px;font-size:1.05rem;border:0;padding:0}.md h1{font-size:1.2rem}
+.md pre{font-size:12.5px;max-height:420px}.md table{border-collapse:collapse;margin:10px 0;font-size:.88rem;display:block;overflow:auto}.md td,.md th{border:1px solid var(--line);padding:5px 9px;text-align:left}.md th{background:#151927}
+.md hr{border:0;border-top:1px solid var(--line);margin:14px 0}.md blockquote{border-left:3px solid #444;margin:8px 0;padding:2px 12px;color:var(--dim)}
+.clip{max-height:380px;overflow:hidden;position:relative}.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--panel))}
+.more{margin-top:8px;font-size:.85rem}
+.res{background:#05060a;border:1px solid #2e3550;border-radius:12px;overflow:hidden;margin:22px 0}
+.res .tabs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px;background:#0f1119;border-bottom:1px solid var(--line)}
+.tabs button{border-radius:7px;padding:5px 12px;font-size:.85rem;background:transparent;border-color:transparent}
+.tabs button.on{background:#1f2436;border-color:#3a4260;color:#fff}
+.tabs .sp{flex:1}
+.tabs a{font-size:.85rem;color:var(--cyan);text-decoration:none;padding:5px 8px}
+.res iframe{display:block;width:100%;height:min(72vh,640px);border:0;background:#000}
+.res pre.code{margin:0;border:0;border-radius:0;max-height:640px;font-size:12px}
+.res .files{padding:14px 18px}
+.wait{padding:40px 24px;text-align:center;color:var(--dim)}
+.wait b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid #333;border-top-color:var(--amber);border-radius:50%;animation:sp 1s linear infinite;margin-bottom:12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ver{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--dim);margin-left:6px}
+.ver button{font-size:.78rem;padding:3px 9px}
+.followups h3{margin-top:26px}
+.fu{position:relative;background:#120f1a;border:1px dashed #3a2f55;border-radius:10px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#d9d1ee}
+.fu .copy{position:absolute;top:8px;right:8px;font-size:.75rem;padding:3px 10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
+.pn a{display:block;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink)}
+.pn a:hover{border-color:var(--amber)}
+.pn small{display:block;color:var(--dim);font-size:.78rem;margin-bottom:2px}
+.pn .nx{text-align:right}.pn b{color:#fff}
+.pn .ghost{visibility:hidden}
+.keys{color:var(--dim);font-size:.78rem;text-align:center;margin-top:10px}
+kbd{background:#1b1f2e;border:1px solid #343a52;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:20px 0}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--amber)}
+.card .th{aspect-ratio:16/10;background:#05060a center/cover no-repeat;display:grid;place-items:center;color:#3b4160;font-size:2rem}
+.card .bd{padding:10px 12px}.card .bd small{color:var(--dim);display:block}
+.card .st{font-size:.72rem;float:right;color:var(--dim)}
+.callout{border-left:3px solid var(--cyan);background:#0c1620;padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;color:#c9dde6}
+.callout ul{margin:6px 0 0}
+@media(max-width:620px){.msg{grid-template-columns:1fr;gap:4px}.av{width:26px;height:26px;font-size:.6rem;display:inline-grid;vertical-align:middle;margin-right:6px}.msg>div:first-child{display:none}.who::before{content:attr(data-w)}.stephead h1{font-size:1.5rem}.res iframe{height:70vh}.pn{grid-template-columns:1fr}.bubble.you pre.p{font-size:13px}}
+</style>
+</head>
+<body>
+<nav class="top">
+ <a class="brand" href="index.html"><span>◆</span> {{SUBJECT}} breakdown</a>
+ <div class="tabsnav"><a href="index.html">① How it's built</a><a href="prompts.html" class="on">② Build it with Claude</a></div>
+</nav>
+<div class="chips" id="chips"></div>
+<div class="layout">
+ <aside class="side"><div class="prog" id="prog"></div><div class="bar"><i id="barfill"></i></div><ul class="steps" id="steps"></ul></aside>
+ <main id="main"></main>
+</div>
+<script>
+const SECTION={}; // filled from stage.learnLabel in stages.json
+let STAGES=[],STATUS={},cur=null,pollT=null;
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// --- tiny markdown renderer ---
+function md(src){
+ const blocks=[];src=src.replace(/\r/g,'').replace(/```([\w-]*)\n([\s\S]*?)```/g,(m,l,c)=>{blocks.push('<pre><code>'+esc(c.replace(/\n$/,''))+'</code></pre>');return '\u0000'+(blocks.length-1)+'\u0000'});
+ const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
+ const L=src.split('\n');let out='',i=0;
+ while(i<L.length){let l=L[i];
+  if(/^\u0000\d+\u0000$/.test(l.trim())){out+=blocks[+l.trim().slice(1,-1)];i++;continue}
+  let h=l.match(/^(#{1,4})\s+(.*)/);if(h){out+=`<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`;i++;continue}
+  if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){out+='<hr>';i++;continue}
+  if(/^\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\|[\s:|-]+\|\s*$/.test(L[i+1])){const row=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());let t='<table><tr>'+row(l).map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr>';i+=2;while(i<L.length&&/^\|/.test(L[i])){t+='<tr>'+row(L[i]).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';i++}out+=t+'</table>';continue}
+  if(/^\s*([-*]|\d+[.)])\s+/.test(l)){const ol=/^\s*\d/.test(l);let t=ol?'<ol>':'<ul>';while(i<L.length&&/^\s*([-*]|\d+[.)])\s+/.test(L[i])){let item=L[i].replace(/^\s*([-*]|\d+[.)])\s+/,'');i++;while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!/^\s*([-*]|\d+[.)])\s+/.test(L[i])){item+=' '+L[i].trim();i++}t+='<li>'+inl(item)+'</li>'}out+=t+(ol?'</ol>':'</ul>');continue}
+  if(/^>\s?/.test(l)){let t='';while(i<L.length&&/^>\s?/.test(L[i])){t+=L[i].replace(/^>\s?/,'')+' ';i++}out+='<blockquote>'+inl(t)+'</blockquote>';continue}
+  if(!l.trim()){i++;continue}
+  let p=l;i++;while(i<L.length&&L[i].trim()&&!/^(#{1,4}\s|\s*([-*]|\d+[.)])\s|>|\||\u0000)/.test(L[i])){p+=' '+L[i];i++}out+='<p>'+inl(p)+'</p>'}
+ return out}
+function copyBtn(text){const b=document.createElement('button');b.className='copy';b.textContent='copy';b.onclick=()=>{navigator.clipboard.writeText(text).then(()=>{b.textContent='copied ✓';setTimeout(()=>b.textContent='copy',1400)},()=>{b.textContent='⚠ select text'})};return b}
+const fmtT=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
+async function getStatus(id){try{const r=await fetch(`stages/${id}/status.json?`+Date.now());if(r.ok)return await r.json()}catch(e){}return null}
+async function getText(u){try{const r=await fetch(u+'?'+Date.now());if(r.ok)return await r.text()}catch(e){}return null}
+function stateOf(id){const s=STATUS[id];return s?s.state:'queued'}
+function order(){return ['overview',...STAGES.map(s=>s.id)]}
+function navHTML(){
+ const ids=order(),done=STAGES.filter(s=>stateOf(s.id)==='done').length;
+ $('#prog').textContent=`${done} of ${STAGES.length} real outputs ready`;$('#barfill').style.width=(done/STAGES.length*100)+'%';
+ $('#steps').innerHTML=ids.map((id,i)=>{const s=STAGES.find(x=>x.id===id);return `<li><a href="#${id}" class="${id===cur?'on':''}"><span class="n">${i===0?'★':i-1}</span><span>${s?esc(s.title):'Start here'}</span>${s?`<span class="dot ${stateOf(id)}" title="${stateOf(id)}"></span>`:''}</a></li>`}).join('');
+ $('#chips').innerHTML=ids.map((id,i)=>{const s=STAGES.find(x=>x.id===id);return `<a href="#${id}" class="${id===cur?'on':''}">${i===0?'★ Start':(i-1)+' · '+esc(s.title.split(' ').slice(0,3).join(' '))}</a>`}).join('');
+ const on=$('#chips a.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function pnHTML(){const ids=order(),i=ids.indexOf(cur),T=id=>id==='overview'?'Start here':STAGES.find(s=>s.id===id).title,N=id=>id==='overview'?'★':'Step '+(ids.indexOf(id)-1);
+ const p=ids[i-1],n=ids[i+1];
+ return `<div class="pn">${p?`<a href="#${p}"><small>← ${N(p)}</small><b>${esc(T(p))}</b></a>`:'<span class="ghost"></span>'}${n?`<a class="nx" href="#${n}"><small>${N(n)} →</small><b>${esc(T(n))}</b></a>`:'<span class="ghost"></span>'}</div><div class="keys">Tip: use <kbd>←</kbd> <kbd>→</kbd> to move between steps</div>`}
+function overview(){
+ const m=$('#main');
+ m.innerHTML=`<div class="kicker">Build it with Claude</div><div class="stephead"><h1>{{PROMPTS_HEADLINE}}</h1></div>
+ <p class="lead">Each step has the exact prompt to paste, <b>what Claude actually replied</b>, and the <b>real result running live</b> in the page. These aren't mockups: every prompt was run through Claude Code and the output was saved untouched. Later steps build on the previous step's file, so you can watch one project grow.</p>
+ <p class="gl-hint">📚 New word? Tap any <span class="gl-demo">underlined term</span> for a plain-English definition and a one-tap "Ask Claude" button. The <b>Terms</b> button (bottom right) lists all of them.</p>
+ <div class="callout"><b>How the outputs were made.</b> Each prompt was sent to Claude Code (<code>claude -p</code>) exactly as shown, with the <code>[brackets]</code> filled in using the example text. A short note was added asking it to save everything as one self-contained <code>index.html</code>, to build on the previous step's file, and to check the page for errors. Follow-up messages were sent in the same conversation. Results can vary run to run, and yours will look different. That's normal.</div>
+ <div class="callout" style="border-color:var(--amber);background:#1a130a;color:#eadbc4"><b>Habits that make a big difference</b><ul>
+ <li><b>Keep it one HTML file</b> while learning: easy to open, easy to paste back, no build step.</li>
+ <li><b>Ask for sliders</b> for every magic number. Tweaking is how you build an eye for it.</li>
+ <li><b>Paste back what you see</b>: a screenshot, the console error, or "it looks too plastic". Describing the art problem is your job; the math is Claude's.</li>
+ <li><b>Ask "explain this like I'm going to rewrite it myself"</b> after each step, then change something without help.</li>
+ <li><b>Give references</b> ("amber lantern vs cold teal void") instead of "make it pretty".</li></ul></div>
+ <h2 style="margin-top:30px">All steps</h2>
+ <div class="grid">${STAGES.map((s,i)=>{const st=STATUS[s.id],img=st&&st.state!=='running'&&s.file?`style="background-image:url(stages/${s.id}/thumb.png?${Math.round(st.finished||0)})"`:'';
+ return `<a class="card" href="#${s.id}"><div class="th" ${img}>${img?'':(s.file?'▢':'💬')}</div><div class="bd"><span class="st">${{done:'✅ ready',running:'⚙️ running',failed:'⚠️ check',queued:'⏳ queued'}[stateOf(s.id)]}</span><b>${i} · ${esc(s.title)}</b><small>${esc(s.sub)}</small></div></a>`}).join('')}</div>
+ ${pnHTML()}`;
+ Glossary.scan(m);
+}
+async function stage(id){
+ const s=STAGES.find(x=>x.id===id),idx=STAGES.indexOf(s),st=STATUS[id]=await getStatus(id)||STATUS[id];navHTML();
+ const m=$('#main'),state=stateOf(id);
+ let h=`<div class="kicker">Step ${idx} of ${STAGES.length-1}</div><div class="stephead"><div><h1>${esc(s.title)}</h1><div class="sub">${esc(s.sub)}</div></div>
+ <div class="headnav">${s.learn?`<a class="pill" href="index.html#${s.learn}">📖 Technique: ${esc(s.learnLabel||SECTION[s.learn]||'read the breakdown')}</a>`:''}</div></div>`;
+ if(s.prev){const p=STAGES.find(x=>x.id===s.prev);h+=`<div class="meta"><span>Builds on <a href="#${p.id}">step ${STAGES.indexOf(p)}: ${esc(p.title)}</a></span></div>`}
+ if(st&&st.turns&&st.turns.length){const secs=st.turns.reduce((a,t)=>a+t.secs,0);h+=`<div class="meta"><span>⏱ Claude took <b>${fmtT(secs)}</b></span>${st.lines?`<span>📄 <b>${st.lines}</b> lines · <b>${(st.bytes/1024).toFixed(1)} KB</b></span>`:''}${st.errors?`<span>${st.errors.length?'⚠️ '+st.errors.length+' console errors on load':'✅ no errors on load'}</span>`:''}<span>💬 ${st.turns.length} message${st.turns.length>1?'s':''}</span></div>`}
+ if(s.why)h+=`<div class="callout">${esc(s.why)}</div>`;
+ h+='<div id="convo"></div>';
+ if(s.file)h+=`<div class="res" id="res"></div>`;
+ const unused=s.prompts.map((p,i)=>[p,i]).filter(([p,i])=>!s.runs.includes(i));
+ if(unused.length)h+=`<div class="followups"><h3>More follow-ups to try yourself</h3><div id="fus"></div></div>`;
+ if(s.tip)h+=`<div class="callout">💡 ${esc(s.tip)}</div>`;
+ h+=pnHTML();m.innerHTML=h;m.querySelectorAll('.callout').forEach(c=>Glossary.scan(c));
+ const fus=$('#fus');if(fus)unused.forEach(([p])=>{const d=document.createElement('div');d.className='fu';d.textContent=p;d.appendChild(copyBtn(p));fus.appendChild(d);Glossary.scan(d)});
+ const cv=$('#convo');
+ for(let k=0;k<s.runs.length;k++){
+  const p=s.prompts[s.runs[k]];
+  const you=document.createElement('div');you.className='msg';you.innerHTML=`<div class="av you">YOU</div><div><div class="who">You${s.runs.length>1?' · message '+(k+1):''}</div><div class="bubble you"><pre class="p"></pre></div></div>`;
+  you.querySelector('pre').textContent=p;Glossary.scan(you.querySelector('pre'));you.querySelector('.bubble').appendChild(copyBtn(p));cv.appendChild(you);
+  const cl=document.createElement('div');cl.className='msg';cl.innerHTML=`<div class="av cl">✳</div><div style="min-width:0"><div class="who">Claude${st&&st.turns&&st.turns[k]?' · replied after '+fmtT(st.turns[k].secs):''}</div><div class="bubble"><div class="md">…</div></div></div>`;cv.appendChild(cl);
+  const box=cl.querySelector('.md');
+  if(st&&st.turns&&st.turns[k]){getText(`stages/${id}/reply-${k+1}.md`).then(t=>{box.innerHTML=md(t||'(no reply saved)');Glossary.scan(box);
+    if(box.scrollHeight>520){box.classList.add('clip');const b=document.createElement('button');b.className='more';b.textContent='Show full reply ↓';b.onclick=()=>{const c=box.classList.toggle('clip');b.textContent=c?'Show full reply ↓':'Collapse ↑'};box.after(b)}
+    if(s.file&&s.runs.length>1){const b=document.createElement('button');b.className='more';b.style.marginLeft='6px';b.textContent=`▶ See the result after this message`;b.onclick=()=>{showRes(id,k+1);$('#res').scrollIntoView({behavior:'smooth',block:'start'})};box.parentNode.appendChild(b)}});
+  }else box.innerHTML=state==='running'&&st&&st.turns&&st.turns.length===k?`<span class="spin" style="width:16px;height:16px;border-width:2px;margin:0 8px -3px 0"></span>Claude is writing this right now…`:'<span style="color:var(--dim)">⏳ Waiting for its turn to run…</span>';
+ }
+ if(s.file)showRes(id,null);
+ clearTimeout(pollT);if(state==='running'||state==='queued')pollT=setTimeout(()=>{if(cur===id)stage(id)},20000);
+}
+function showRes(id,ver){
+ const s=STAGES.find(x=>x.id===id),st=STATUS[id],r=$('#res');if(!r)return;
+ if(!st||st.state==='queued'||(st.state==='running')){
+  const prog=st&&st.turns?st.turns.length:0;
+  r.innerHTML=`<div class="wait"><span class="spin"></span><b>${st&&st.state==='running'?'Claude is building this step right now':'Queued'}</b>${st&&st.state==='running'?`started ${fmtT(Math.round(Date.now()/1000-st.started))} ago${s.runs.length>1?` · message ${Math.min(prog+1,s.runs.length)} of ${s.runs.length}`:''}. This page refreshes on its own.`:'It runs after the step it builds on finishes. This page refreshes on its own.'}</div>`;return}
+ const last=s.runs.length,v=ver||last,src=v===last?`stages/${id}/index.html`:`stages/${id}/turn-${v}.html`;
+ r.innerHTML=`<div class="tabs"><button data-t="live" class="on">▶ Live result</button><button data-t="code">⟨/⟩ Code</button><button data-t="files">📁 Files</button>
+ ${last>1?`<span class="ver">version: ${Array.from({length:last},(_,i)=>`<button data-v="${i+1}" class="${i+1===v?'on':''}">after msg ${i+1}</button>`).join('')}</span>`:''}
+ <span class="sp"></span><a href="${src}" target="_blank">Open full screen ↗</a></div><div id="pane"></div>`;
+ const pane=$('#pane');
+ const tab=t=>{r.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='live')pane.innerHTML=`<iframe src="${src}?v=${Math.round(st.finished||0)}" allow="autoplay; fullscreen" loading="lazy"></iframe>`;
+  if(t==='code'){pane.innerHTML='<pre class="code">loading…</pre>';getText(src).then(x=>pane.firstChild.textContent=x||'(missing)')}
+  if(t==='files')pane.innerHTML=`<div class="files">${(st.files||[]).map(f=>`<div>📄 <a href="stages/${id}/${f}" target="_blank">${esc(f)}</a></div>`).join('')||'none'}<p style="color:var(--dim);font-size:.85rem">These are the files Claude left in its working folder. Click to open or download.</p></div>`};
+ r.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+ r.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>showRes(id,+b.dataset.v));
+ tab('live');
+}
+function route(){const id=(location.hash||'#overview').slice(1);cur=order().includes(id)?id:'overview';navHTML();clearTimeout(pollT);
+ if(cur==='overview'){overview();pollT=setTimeout(refreshAll,30000)}else stage(cur);window.scrollTo(0,0)}
+async function refreshAll(){await Promise.all(STAGES.map(async s=>{STATUS[s.id]=await getStatus(s.id)}));navHTML();if(cur==='overview'){overview();clearTimeout(pollT);if(STAGES.some(s=>['running','queued'].includes(stateOf(s.id))))pollT=setTimeout(refreshAll,30000)}}
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const ids=order(),i=ids.indexOf(cur);
+ if(e.key==='ArrowRight'&&ids[i+1])location.hash=ids[i+1];if(e.key==='ArrowLeft'&&ids[i-1])location.hash=ids[i-1]});
+window.addEventListener('hashchange',route);
+fetch('stages.json').then(r=>r.json()).then(async j=>{STAGES=j;await refreshAll();route()});
+</script>
+</body>
+</html>

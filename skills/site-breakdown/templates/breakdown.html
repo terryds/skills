@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How {{SUBJECT}} is built: a breakdown</title>
+<link rel="stylesheet" href="shared.css">
+<script src="glossary.js"></script>
+<style>
+.wrap{max-width:920px;margin:0 auto;padding:22px 20px 80px}
+h1{font-size:2.1rem;line-height:1.15;margin:.2em 0;color:#fff}h1 span{color:var(--amber)}
+h2{margin:56px 0 8px}h3{margin:22px 0 6px;color:var(--amber);font-size:1.05rem}
+pre .c{color:#6c7390}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.toc a{background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:999px;text-decoration:none;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:1.5rem;color:var(--amber)}.stat small{color:var(--dim)}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}
+.demo .t{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--green);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+canvas.px{image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;background:#000;max-width:100%}
+.lbl{font-size:.75rem;color:var(--dim);text-align:center;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:.9rem}
+input[type=range]{accent-color:var(--amber)}
+.note{border-left:3px solid var(--cyan);background:#0c1620;padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;color:#c9dde6}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:.85rem}.pipe span{background:#141826;border:1px solid var(--line);padding:4px 9px;border-radius:6px}.pipe i{color:var(--amber);font-style:normal}
+.cta{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#2a1a08,#141022);border:1px solid #5a4020;border-radius:14px;padding:16px 20px;margin:18px 0}
+.cta:hover{border-color:var(--amber)}.cta small{display:block;letter-spacing:2px;color:var(--amber);font-size:.72rem}.cta b{display:block;color:#fff;font-size:1.15rem}.cta span{color:var(--dim);font-size:.92rem}
+.try{display:inline-block;margin:2px 0 6px 16px;font-size:.82rem;text-decoration:none;padding:3px 10px;border-radius:999px;background:#141022;border:1px solid #33295a;color:#c9b8ff}.try:hover{border-color:#a78bfa;color:#fff}
+footer{margin-top:60px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="index.html"><span>◆</span> {{SUBJECT}} breakdown</a><div class="tabsnav"><a href="index.html" class="on">① How it's built</a><a href="prompts.html">② Build it with Claude</a></div></nav>
+<div class="wrap">
+<p class="lead">BREAKDOWN · reverse-engineered from the shipped files</p>
+<h1>How <span>{{SUBJECT}}</span> {{HOOK — e.g. "fits a 3D game into 164 KB with no assets"}}</h1>
+<p class="lead">{{One-paragraph short version: the single big idea, in plain words. Link the original: <a href="{{URL}}">{{URL}}</a>.}} Each section explains one trick and has a small live demo.</p>
+<p class="gl-hint">📚 New word? Tap any <span class="gl-demo">underlined term</span> for a plain-English definition and a one-tap "Ask Claude" button. The <b>Terms</b> button (bottom right) lists all of them.</p>
+
+<div class="stats">
+ <div class="stat"><b>{{N}}</b><small>{{measured fact, e.g. HTTP requests}}</small></div>
+ <!-- 3–5 stats, every number measured from the real files -->
+</div>
+
+<div class="toc"><a href="#s1">1 · {{Section}}</a><!-- … --><a href="prompts.html" style="border-color:var(--amber);color:var(--amber)">Build it with Claude →</a></div>
+<a class="cta" href="prompts.html"><div><small>NEXT: HANDS-ON</small><b>② Build it yourself with Claude, step by step →</b><span>The exact prompts for each stage, Claude's real replies, and the real results running live.</span></div></a>
+
+<!-- ===== SECTION PATTERN: repeat per technique ===== -->
+<h2 id="s1">1 · {{Technique name}}</h2>
+<a class="try" href="prompts.html#{{stage-id}}">✳ Build this with Claude · Stage {{n}} →</a>
+<p>{{What it is and why it matters, in plain words. Quote real identifiers/constants from the source as evidence.}}</p>
+<pre>{{a short, cleaned-up excerpt or pseudo-code, with <span class="c">// comments</span>}}</pre>
+<div class="demo"><div class="t">▶ live demo: {{what you can play with}}</div>
+ <canvas id="d1" class="px" width="128" height="128" style="width:256px"></canvas>
+ <div class="ctl"><label>{{param}} <input id="d1p" type="range" min="0" max="100" value="50"></label><button id="d1seed">new seed</button></div>
+</div>
+<div class="note">{{an insight or honest caveat}}</div>
+<!-- ===== /SECTION PATTERN ===== -->
+
+<h2 id="diy">How to make something like this yourself</h2>
+<ol><li>{{small standalone project 1}}</li><!-- … --></ol>
+<a class="cta" href="prompts.html"><div><small>NEXT: HANDS-ON</small><b>② Build it yourself with Claude, step by step →</b><span>Prompts, Claude's real replies, and live results for every stage.</span></div></a>
+
+<footer>Breakdown written from the source of {{SUBJECT}} by {{AUTHOR}}. Demos are simplified re-implementations of the techniques, not the original code. All credit for the original goes to its author.</footer>
+</div>
+<script>
+// demos: self-contained re-implementations (no libraries), each in its own IIFE
+(function(){ /* d1 demo */ })();
+// glossary: underline the first use of each term per section
+(function(){let seen=new Set();for(const el of document.querySelector('.wrap').children){if(el.tagName==='H2'){seen=new Set();continue}Glossary.scan(el,seen)}})();
+</script>
+</body>
+</html>

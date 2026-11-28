@@ -42,6 +42,7 @@ cp -r /tmp/my-skills/skills/helpmeplan ~/.claude/skills/helpmeplan
 | [pty-oauth-login](skills/pty-oauth-login/) | Completes interactive CLI login/OAuth flows (`claude mcp login`, `gh auth login`, …) from a headless session — no SSH, no local terminal. Wraps the login command in a real pty, relays the authorize URL to you (approve on any device, even your phone), and feeds the pasted redirect URL back through a FIFO. |
 | [competitor-deep-dive](skills/competitor-deep-dive/) | Deep-dive competitor analysis — given a company name or URL, researches their ads (Meta/TikTok/Google ad libraries via bundled Playwright scrapers), SEO, GTM, product/pricing/reviews, and synthesizes recommendations. Output is a live tabbed report on here.now with a CSV download per data tab. |
 | [search-console](skills/search-console/) | Read-only Google Search Console analysis — search performance by query/page/country/device/date, period-over-period movers, "quick win" keywords ranking just off page one, URL index inspection, and sitemap health. One dependency-free Bun script, authenticated with a service account on the `webmasters.readonly` scope. |
+| [site-breakdown](skills/site-breakdown/) | Reverse-engineers a web page, demo or browser game into a two-page interactive learning site — "How it's built" (one section per technique, each with source evidence and a live demo) and "Build it with Claude" (a stepper of copyable prompts with Claude's real replies and the real results running live, generated with `claude -p`). Hard terms are underlined and link to "Ask Claude". Explicit `/site-breakdown <url>` only. |
 
 ### helpmeplan
 
@@ -153,6 +154,28 @@ gsc sitemaps <site>           # submission dates, error and warning counts
 The skill also carries the judgment around the numbers: a "why did traffic drop?" drill-down (date → losing pages → losing queries → index inspection), brand vs non-brand splits, and the caveats that keep reports honest — data lags ~2 days, dimension sums are sampled and never equal the property total, and `compare` keeps keys that vanished entirely because those are usually the biggest losses.
 
 **Setup (once):** needs [Bun](https://bun.sh). Create a Google Cloud service account with the Search Console API enabled, add its email to your property under Settings → Users and permissions (Restricted is enough), and save the JSON key as `data/gsc-credentials.json` in the skill folder (gitignored) or point `GSC_CREDENTIALS` at it.
+
+### site-breakdown
+
+Give it the URL of an impressive page, demo or browser game and it turns "how did they make this?" into a learning site. The skill never runs on its own (`disable-model-invocation: true`) — invoke it explicitly:
+
+```
+/site-breakdown https://example.com/cool-demo
+/site-breakdown https://example.com/cool-demo focus on the shaders, explain for beginners
+```
+
+| Page | What's in it |
+|------|--------------|
+| `index.html` — How it's built | The real source unpacked (including base91/base64 + deflate packers and `atob` payloads), then one section per technique: plain-language explanation, evidence from the source, and a small re-implemented live demo with sliders. Every number on the page is measured, not estimated. |
+| `prompts.html` — Build it with Claude | A stepper where each step shows the prompt to paste, Claude's real reply, and the real result in a live iframe. Stages chain, so the learner watches one project grow. |
+
+The bundled [scripts/](skills/site-breakdown/scripts/) do the mechanical work: `fetch_and_unpack.py` downloads the page and recovers readable JS without ever executing it, `survey.py` lists the graphics/audio/procedural techniques a file uses (and extracts GLSL shaders), `runner.py` + `run-all.sh` send each stage prompt through `claude -p` and save the untouched replies and results, and `smoke.cjs` checks each result for page errors in headless Chromium and takes a thumbnail. A shared `glossary.js` underlines hard terms; tapping one shows a plain-English definition and an "Ask Claude" link prefilled with the sentence it appeared in.
+
+Generating the real outputs is slow (1–10 min per message, 30–90 min for a full run), so that step runs detached, and each stage runs Claude Code headlessly in `bypassPermissions` mode inside its own stage directory. Breakdowns credit the original author and explain techniques with re-implemented demos rather than republishing deobfuscated source.
+
+**Setup (once):** needs Python 3, Node 18+, and the `claude` CLI. The runner calls `timeout` and the launch command uses `setsid`, neither of which macOS ships — `brew install coreutils` provides `timeout`, and on macOS you can drop `setsid` from the launch command (`nohup … &` is enough). Optional, for smoke tests and thumbnails: `npm i playwright && npx playwright install chromium`.
+
+Originally from [gideonaibot/site-breakdown-skill](https://github.com/gideonaibot/site-breakdown-skill), which also hosts a full reference output ([examples/voidlight/](https://github.com/gideonaibot/site-breakdown-skill/tree/main/examples/voidlight)).
 
 ## License
 

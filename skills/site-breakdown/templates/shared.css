@@ -1,0 +1,44 @@
+:root{--bg:#07080d;--panel:#0f1119;--line:#232738;--ink:#d8d6cf;--dim:#8b8a86;--amber:#ffb45a;--cyan:#59e0ff;--green:#7dff9a}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--cyan)}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:#161925;padding:1px 5px;border-radius:4px;color:#ffd39a}
+pre{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0b0d14;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;color:#cfd6e6}
+pre code{background:none;padding:0;color:inherit;font:inherit}
+button{background:#1b1f2e;color:var(--ink);border:1px solid #343a52;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--amber);color:#fff}
+h2{margin:40px 0 8px;font-size:1.4rem;color:#fff;border-left:4px solid var(--amber);padding-left:12px}
+.lead{color:var(--dim);font-size:1.05rem}
+nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:52px;padding:0 18px;background:#07080d;border-bottom:1px solid var(--line)}
+nav.top .brand{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+nav.top .brand span{color:var(--amber)}
+nav.top .tabsnav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.top .tabsnav a{white-space:nowrap;text-decoration:none;color:var(--dim);padding:6px 12px;border-radius:8px;font-size:.9rem}
+nav.top .tabsnav a:hover{color:#fff;background:#141826}
+nav.top .tabsnav a.on{color:#1a1000;background:var(--amber);font-weight:700}
+@media(max-width:560px){nav.top .brand{display:none}nav.top .tabsnav{margin:0 auto}}
+/* glossary */
+.gl-t{border-bottom:1.5px dotted var(--amber);cursor:help;color:inherit;border-radius:2px;transition:background .15s}
+.gl-t:hover,.gl-t:focus{background:rgba(255,180,90,.16);outline:none}
+pre .gl-t{border-bottom-color:#a78bfa}
+.gl-pop{position:fixed;z-index:50;width:340px;background:#151827;border:1px solid #3a4260;border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:.92rem;line-height:1.5;animation:glin .12s ease-out}
+@keyframes glin{from{opacity:0;transform:translateY(4px)}}
+.gl-pop .gl-h{display:flex;align-items:center;gap:8px}.gl-pop .gl-h b{color:var(--amber);font-size:1rem}
+.gl-x{margin-left:auto;padding:2px 9px;font-size:.8rem;background:transparent}
+.gl-pop p{margin:8px 0 12px;color:var(--ink)}
+.gl-ask{display:block;text-align:center;background:var(--amber);color:#1a1000;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:9px}
+.gl-ask:hover{filter:brightness(1.1)}
+.gl-pop small{display:block;color:var(--dim);font-size:.75rem;margin-top:8px}
+@media(max-width:620px){.gl-pop{left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto;padding:16px 18px 18px;border-radius:16px}}
+.gl-fab{position:fixed;right:16px;bottom:16px;z-index:40;border-radius:999px;padding:9px 15px;background:#1b1f2e;border:1px solid #3a4260;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:.9rem}
+.gl-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:60;background:#0d0f17;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+.gl-drawer.on{transform:none}
+.gl-dh{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.gl-dh b{white-space:nowrap}
+.gl-dh input{flex:1;min-width:0;background:#07080d;color:#fff;border:1px solid #343a52;border-radius:8px;padding:6px 10px;font:inherit;font-size:.9rem}
+.gl-list{overflow:auto;padding:6px 14px 30px}
+.gl-item{padding:10px 0;border-bottom:1px solid #181b28}
+.gl-item b{color:var(--amber)}.gl-item p{margin:3px 0 4px;font-size:.88rem}.gl-item a{font-size:.82rem;text-decoration:none}
+.gl-hint{font-size:.85rem;color:var(--dim);margin:6px 0 0}
+.gl-hint .gl-demo{border-bottom:1.5px dotted var(--amber);color:var(--ink)}
